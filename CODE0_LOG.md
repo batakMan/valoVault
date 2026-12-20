@@ -1,2 +1,15 @@
 # Code0 Usage Log
 
+## Task 1: Understanding the auth flow (middleware/auth.js, AuthContext.jsx)
+- **Prompt I gave Code0:** "explain middleware/auth.js, AuthContext.jsx. also verify tracing one request with console.log"
+- **What Code0 produced:** It read both files and explained them. auth.js checks for a `Bearer` token, verifies it with `jwt.verify` and `JWT_SECRET`, sets `req.userId` and calls `next()`, or returns 401. AuthContext restores the session on page load by calling `/auth/me` with the stored token, and exposes login, register and logout. It also traced the path: axios interceptor adds the header, then `app.js`, then `authRoutes` (`router.get('/me', auth, me)`), then the controller. It proposed adding `console.log` to auth.js.
+- **How it helped:** It gave me a clear end-to-end picture of how the client token reaches the protected routes, which I use for the interview explanation.
+- **What I verified myself:** I declined Code0's edit to auth.js, because I wanted to add the logging myself. I ran `npm test` (13/13 passing). Code0 said this confirmed the `/auth/me` path, but `/auth/me` isn't directly tested, so I did not rely on that claim. I then traced a real request: <FILL IN: added a console.log before next(), called GET /api/auth/me in Thunder Client with and without a token, and saw ... in the server terminal. Then removed the log.>
+- **Final outcome:** <FILL IN after the trace: I can explain the full flow and confirmed it with a live request.> No code changes were kept from this task.
+
+## Task 2: Feature - title text search for lineups (commit: feat(server): add title text search to lineups)
+- **Prompt I gave Code0:** "add a title text search to lineups. Verify in Thunder Client with edge cases (empty string, special characters)"
+- **What Code0 produced:** It added `?title=` to `getLineups` in `lineupController.js`, doing a case-insensitive RegExp match on the title. Its first version passed user input straight into `new RegExp(...)`. It then noticed that characters like `(` or `*` would throw, and added escaping. Its first edits failed because the file had Windows (CRLF) line endings, so it rewrote the whole file.
+- **How it helped:** It saved time writing the query and spotted the regex-escaping problem on its own.
+- **What I verified myself:** `npm test` still passes 13/13 after the change. I reviewed the code and found that `req.query.title` could be an array (`?title=a&title=b`), which would crash on `.replace` with a 500 error, so I wrapped it in `String()`, consistent with the other filters. In Thunder Client I tested: <FILL IN actual results for: lowercase match, empty string, `(`, `.*`, repeated `title` param, combined with `agent`>. 
+- **Final outcome:** Title search works on the API with escaping and the array case handled. Known gaps: no automated test for it yet <FILL IN if you add one>, and no search box in the React UI yet <FILL IN if you add one>.

@@ -10,6 +10,10 @@ exports.getLineups = asyncHandler(async (req, res) => {
   ['map', 'agent', 'side', 'site'].forEach((k) => {
     if (req.query[k]) filter[k] = String(req.query[k]); // String() blocks query-injection objects
   });
+  // Title text search — case-insensitive substring match (escaped so special chars are literal)
+  if (req.query.title) {
+    filter.title = new RegExp(req.query.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+  }
   const lineups = await Lineup.find(filter).sort({ createdAt: -1 }).populate('createdBy', 'username');
   res.json({ success: true, count: lineups.length, data: lineups });
 });
